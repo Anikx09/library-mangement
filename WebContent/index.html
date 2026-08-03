@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Athena - Library Management System</title>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i data-lucide="library"></i>
+                </div>
+                <span class="brand-name">Athena LMS</span>
+            </div>
+
+            <nav class="nav-menu">
+                <li class="nav-item active" data-view="dashboard">
+                    <a href="#dashboard">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-view="books">
+                    <a href="#books">
+                        <i data-lucide="book-open"></i>
+                        <span>Books Inventory</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-view="members">
+                    <a href="#members">
+                        <i data-lucide="users"></i>
+                        <span>Members</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-view="transactions">
+                    <a href="#transactions">
+                        <i data-lucide="arrow-left-right"></i>
+                        <span>Transactions</span>
+                    </a>
+                </li>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="theme-toggle-btn" id="theme-toggle">
+                    <i data-lucide="sun" class="sun-icon"></i>
+                    <i data-lucide="moon" class="moon-icon" style="display: none;"></i>
+                    <span id="theme-text">Light Mode</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="main-header">
+                <div class="search-bar-wrapper">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="global-search" placeholder="Search books, authors, members...">
+                </div>
+                <div class="header-actions">
+                    <button class="btn-primary" id="header-action-btn">
+                        <i data-lucide="plus"></i>
+                        <span id="header-action-label">Quick Action</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- VIEW: Dashboard -->
+            <section id="view-dashboard" class="view-section active">
+                <div class="view-header">
+                    <div>
+                        <h1 class="view-title">Welcome Back</h1>
+                        <p class="view-subtitle">Here is what is happening in your library today.</p>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="dashboard-grid">
+                    <div class="stat-card accent-type">
+                        <div class="stat-header">
+                            <span class="stat-title">Total Books</span>
+                            <div class="stat-icon"><i data-lucide="book"></i></div>
+                        </div>
+                        <span class="stat-value" id="stat-total-books">0</span>
+                        <div class="stat-footer">Total catalog size</div>
+                    </div>
+                    <div class="stat-card success-type">
+                        <div class="stat-header">
+                            <span class="stat-title">Available</span>
+                            <div class="stat-icon"><i data-lucide="check-circle-2"></i></div>
+                        </div>
+                        <span class="stat-value" id="stat-available-books">0</span>
+                        <div class="stat-footer">In-shelf copy count</div>
+                    </div>
+                    <div class="stat-card warning-type">
+                        <div class="stat-header">
+                            <span class="stat-title">Borrowed</span>
+                            <div class="stat-icon"><i data-lucide="arrow-up-right"></i></div>
+                        </div>
+                        <span class="stat-value" id="stat-borrowed-books">0</span>
+                        <div class="stat-footer">Currently checked out</div>
+                    </div>
+                    <div class="stat-card danger-type">
+                        <div class="stat-header">
+                            <span class="stat-title">Overdue</span>
+                            <div class="stat-icon"><i data-lucide="alert-triangle"></i></div>
+                        </div>
+                        <span class="stat-value" id="stat-overdue-books">0</span>
+                        <div class="stat-footer">Fines accumulating</div>
+                    </div>
+                </div>
+
+                <!-- Main Layout Details -->
+                <div class="dashboard-details">
+                    <!-- Left: Recent Transactions Panel -->
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <h2 class="panel-title">Recent Activity</h2>
+                            <button class="btn-secondary" id="btn-view-all-txs">View All</button>
+                        </div>
+                        <div class="custom-table-container">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Book</th>
+                                        <th>Borrower</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-recent-table-body">
+                                    <!-- Rendered dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Right: Quick Analytics & Details -->
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <h2 class="panel-title">Borrowing Rate</h2>
+                        </div>
+                        <div class="chart-container">
+                            <div class="progress-ring-wrapper">
+                                <div class="progress-ring">
+                                    <svg>
+                                        <circle class="progress-ring-bg" cx="60" cy="60" r="50"></circle>
+                                        <circle class="progress-ring-circle" id="dashboard-borrow-rate-circle" cx="60" cy="60" r="50"></circle>
+                                    </svg>
+                                    <div class="progress-ring-text" id="dashboard-borrow-rate-text">0%</div>
+                                </div>
+                                <span class="progress-ring-desc">Books Checked Out</span>
+                            </div>
+                        </div>
+                        <div class="category-bars">
+                            <div class="bar-item">
+                                <div class="bar-header">
+                                    <span>Technology</span>
+                                    <span id="cat-tech-perc">0%</span>
+                                </div>
+                                <div class="bar-bg"><div class="bar-fill" id="cat-tech-bar"></div></div>
+                            </div>
+                            <div class="bar-item">
+                                <div class="bar-header">
+                                    <span>Sci-Fi & Fantasy</span>
+                                    <span id="cat-scifi-perc">0%</span>
+                                </div>
+                                <div class="bar-bg"><div class="bar-fill" id="cat-scifi-bar"></div></div>
+                            </div>
+                            <div class="bar-item">
+                                <div class="bar-header">
+                                    <span>Self-Help & Biography</span>
+                                    <span id="cat-other-perc">0%</span>
+                                </div>
+                                <div class="bar-bg"><div class="bar-fill" id="cat-other-bar"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Books -->
+            <section id="view-books" class="view-section">
+                <div class="view-header">
+                    <div>
+                        <h1 class="view-title">Books Catalog</h1>
+                        <p class="view-subtitle">Browse, search, and manage books available in the inventory.</p>
+                    </div>
+                    <button class="btn-primary" id="btn-add-book">
+                        <i data-lucide="plus"></i> Add New Book
+                    </button>
+                </div>
+
+                <!-- Filters Header -->
+                <div class="books-filter-header">
+                    <select class="filter-select" id="filter-genre">
+                        <option value="All">All Genres</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Fantasy">Fantasy</option>
+                        <option value="Sci-Fi">Sci-Fi</option>
+                        <option value="Self-Help">Self-Help</option>
+                        <option value="Biography">Biography</option>
+                        <option value="Thriller">Thriller</option>
+                    </select>
+                    <select class="filter-select" id="filter-status">
+                        <option value="All">All Statuses</option>
+                        <option value="Available">Available Only</option>
+                        <option value="Out">Out of Stock</option>
+                    </select>
+                </div>
+
+                <!-- Grid -->
+                <div class="books-grid" id="books-grid-container">
+                    <!-- Rendered dynamically -->
+                </div>
+            </section>
+
+            <!-- VIEW: Members -->
+            <section id="view-members" class="view-section">
+                <div class="view-header">
+                    <div>
+                        <h1 class="view-title">Members List</h1>
+                        <p class="view-subtitle">Manage system users, view active borrows, and update accounts.</p>
+                    </div>
+                    <button class="btn-primary" id="btn-add-member">
+                        <i data-lucide="user-plus"></i> Add New Member
+                    </button>
+                </div>
+
+                <div class="table-panel">
+                    <div class="custom-table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Member Name</th>
+                                    <th>Member ID</th>
+                                    <th>Phone Number</th>
+                                    <th>Join Date</th>
+                                    <th>Status</th>
+                                    <th style="width: 100px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="members-table-body">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: Transactions -->
+            <section id="view-transactions" class="view-section">
+                <div class="view-header">
+                    <div>
+                        <h1 class="view-title">Transactions Ledger</h1>
+                        <p class="view-subtitle">History of borrowed and returned books, including overdue fines.</p>
+                    </div>
+                    <button class="btn-primary" id="btn-quick-borrow">
+                        <i data-lucide="arrow-left-right"></i> Issue/Borrow Book
+                    </button>
+                </div>
+
+                <div class="table-panel">
+                    <div class="custom-table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Book Title</th>
+                                    <th>Member</th>
+                                    <th>Issued Date</th>
+                                    <th>Due Date</th>
+                                    <th>Return Date</th>
+                                    <th>Accrued Fine</th>
+                                    <th>Status</th>
+                                    <th style="width: 120px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactions-table-body">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL: Add/Edit Book -->
+    <div class="modal-overlay" id="modal-book">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-book-title">Add New Book</h3>
+                <button class="btn-close-modal" id="btn-close-book-modal">&times;</button>
+            </div>
+            <form class="modal-form" id="form-book">
+                <input type="hidden" id="book-form-id">
+                <div class="form-group">
+                    <label for="book-title">Book Title</label>
+                    <input type="text" id="book-title" placeholder="e.g., The Rust Programming Language" required>
+                </div>
+                <div class="form-group">
+                    <label for="book-author">Author</label>
+                    <input type="text" id="book-author" placeholder="e.g., Steve Klabnik" required>
+                </div>
+                <div class="form-group">
+                    <label for="book-genre">Genre/Category</label>
+                    <select id="book-genre" required>
+                        <option value="Technology">Technology</option>
+                        <option value="Fantasy">Fantasy</option>
+                        <option value="Sci-Fi">Sci-Fi</option>
+                        <option value="Self-Help">Self-Help</option>
+                        <option value="Biography">Biography</option>
+                        <option value="Thriller">Thriller</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="book-isbn">ISBN Code</label>
+                    <input type="text" id="book-isbn" placeholder="e.g., 978-1593278281" required>
+                </div>
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="book-year">Publication Year</label>
+                        <input type="number" id="book-year" placeholder="e.g., 2018" min="1000" max="2100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="book-copies">Total Copies</label>
+                        <input type="number" id="book-copies" placeholder="e.g., 5" min="1" required>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="btn-cancel-book">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Add/Edit Member -->
+    <div class="modal-overlay" id="modal-member">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-member-title">Add New Member</h3>
+                <button class="btn-close-modal" id="btn-close-member-modal">&times;</button>
+            </div>
+            <form class="modal-form" id="form-member">
+                <input type="hidden" id="member-form-id">
+                <div class="form-group">
+                    <label for="member-name">Full Name</label>
+                    <input type="text" id="member-name" placeholder="e.g., Jane Doe" required>
+                </div>
+                <div class="form-group">
+                    <label for="member-email">Email Address</label>
+                    <input type="email" id="member-email" placeholder="e.g., jane.doe@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="member-phone">Phone Number</label>
+                    <input type="text" id="member-phone" placeholder="e.g., +1 (555) 123-4567" required>
+                </div>
+                <div class="form-group" id="member-status-group" style="display: none;">
+                    <label for="member-status">Membership Status</label>
+                    <select id="member-status">
+                        <option value="Active">Active</option>
+                        <option value="Suspended">Suspended</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="btn-cancel-member">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Borrow Book (Issue Transaction) -->
+    <div class="modal-overlay" id="modal-borrow">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">Issue Book to Member</h3>
+                <button class="btn-close-modal" id="btn-close-borrow-modal">&times;</button>
+            </div>
+            <form class="modal-form" id="form-borrow">
+                <div class="form-group">
+                    <label for="borrow-member">Select Member</label>
+                    <select id="borrow-member" required>
+                        <!-- Options generated dynamically -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="borrow-book">Select Book</label>
+                    <select id="borrow-book" required>
+                        <!-- Options generated dynamically -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="borrow-due-days">Borrowing Period</label>
+                    <select id="borrow-due-days">
+                        <option value="7">7 Days (Short borrow)</option>
+                        <option value="14" selected>14 Days (Standard borrow)</option>
+                        <option value="30">30 Days (Extended borrow)</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="btn-cancel-borrow">Cancel</button>
+                    <button type="submit" class="btn-primary">Issue Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Main JavaScript Modules -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
